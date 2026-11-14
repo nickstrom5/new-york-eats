@@ -1,0 +1,93 @@
+{
+ "schema": 2,
+ "version": "2026-10-07.1",
+ "records_through": "2026-10-07",
+ "min_app_build": 1,
+ "files": {
+  "detail-capital-region": {
+   "path": "detail-capital-region-129d46f80335.json",
+   "sha256": "129d46f8033591e415d0a40b47a981ba0e80b954dd1ce3de72b164ebb0a59937",
+   "bytes": 169018
+  },
+  "detail-central-new-york": {
+   "path": "detail-central-new-york-9e47f2b7166f.json",
+   "sha256": "9e47f2b7166fcab4aaf2b475f019db4ff491dea1499fbfddd7e3f2b781ee005b",
+   "bytes": 109322
+  },
+  "detail-finger-lakes": {
+   "path": "detail-finger-lakes-d9d359790ffe.json",
+   "sha256": "d9d359790ffe950045fd8bf8b1f75370e6fe6bd23ac521494e6660a3f888df64",
+   "bytes": 172217
+  },
+  "detail-long-island": {
+   "path": "detail-long-island-6953c1fedc86.json",
+   "sha256": "6953c1fedc8698e7ed4491f26ed18893a5a0b50a13fefc4388af5db6e538e0f2",
+   "bytes": 456873
+  },
+  "detail-mid-hudson": {
+   "path": "detail-mid-hudson-ad815ff5c217.json",
+   "sha256": "ad815ff5c217f67422e3cc4898c13c832bddcedbc428603149adc6d6f117d93d",
+   "bytes": 339165
+  },
+  "detail-mohawk-valley": {
+   "path": "detail-mohawk-valley-64896aab1d95.json",
+   "sha256": "64896aab1d9500348de701e1116fa3dcdaae54be773c5aaabedf59019609a334",
+   "bytes": 64147
+  },
+  "detail-new-york-city-bronx": {
+   "path": "detail-new-york-city-bronx-7b841b1f05d2.json",
+   "sha256": "7b841b1f05d27fe98c2ab5f65b896cac71f881f71851eb7b324c6fd35ed556f1",
+   "bytes": 140751
+  },
+  "detail-new-york-city-brooklyn": {
+   "path": "detail-new-york-city-brooklyn-320e0e1c1f52.json",
+   "sha256": "320e0e1c1f529e654e2d048686e169d324a08564cab880f6cd5f0b968d3b2e92",
+   "bytes": 422070
+  },
+  "detail-new-york-city-manhattan": {
+   "path": "detail-new-york-city-manhattan-a2eeae255c41.json",
+   "sha256": "a2eeae255c417d89ea7b71eaecd84fe957010ca4a0d5b77a17592c0235004df6",
+   "bytes": 655181
+  },
+  "detail-new-york-city-queens": {
+   "path": "detail-new-york-city-queens-14d49fb8026b.json",
+   "sha256": "14d49fb8026b67928d1e0e4299ad94816f90898e91fe6782db50e6fec44bda2d",
+   "bytes": 357869
+  },
+  "detail-new-york-city-staten-island": {
+   "path": "detail-new-york-city-staten-island-02cd074f2bb2.json",
+   "sha256": "02cd074f2bb2cd42b4069e734e057bc317cb2b52b73435672fbbe34caa011a0b",
+   "bytes": 68125
+  },
+  "detail-north-country": {
+   "path": "detail-north-country-c048fcb9ebd9.json",
+   "sha256": "c048fcb9ebd967343c5b0d1a76121d7353e43e8f87469de2dae12ac2f962c1c8",
+   "bytes": 57384
+  },
+  "detail-southern-tier": {
+   "path": "detail-southern-tier-fa9ad6f309c8.json",
+   "sha256": "fa9ad6f309c8d1476763d2ad2ad6ddd111beaeea441ba418a419b98cfd7122b1",
+   "bytes": 82654
+  },
+  "detail-western-new-york": {
+   "path": "detail-western-new-york-ce518280c64c.json",
+   "sha256": "ce518280c64cce8959dbecc74825a0520356036832bde1f11bacd9f50bb64b94",
+   "bytes": 198714
+  },
+  "places": {
+   "path": "places-d5c82726d587.json",
+   "sha256": "d5c82726d587da7679f648a61bd7b38b7df399247c451579db95abe9bc427bf9",
+   "bytes": 11435983
+  },
+  "state": {
+   "path": "state-cb295a214a63.json",
+   "sha256": "cb295a214a63018e34cfe3e6daf27dd1e296d87794de6cacbae4e109b2888028",
+   "bytes": 28095
+  }
+ },
+ "counts": {
+  "places": 63754,
+  "restaurants": 61054,
+  "bytes": 14757568
+ }
+}

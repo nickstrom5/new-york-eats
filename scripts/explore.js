@@ -1,4 +1,4 @@
-// New York Eats web app: the iPhone app's guides, search, filters, map and place details, in the browser.
+// New York Eats web app: the guides, search, filters, map and place details, in the browser.
 // The same data as the app, split by scripts/make-site.py into a small index, the guides' places statewide, and one core + one
 // detail file per region (New York is too big for one file): the region picker loads a region; "All of New York" loads them all.
 // No cookies, no trackers, no third-party scripts or map tiles; saved places live in this browser's localStorage only.
@@ -575,10 +575,8 @@
       + (p.t === 2 ? kv("Official list", JUR_LIST[p.j] || "") : "") + kv("Liquor license", d.lq || "— (none matched)")
       + kv("County", (COUNTIES[p.co] || "") + (REGIONS[p.ri] ? ` · ${REGIONS[p.ri]}` : "")) + kv("Town or city", p.mu)
       + (p.ch >= 2 ? kv("Locations in New York", fmt(p.ch)) : "") + `<p class="ex-fine">${esc(howWeKnow(p))}</p>`);
-    const appUrl = webLink(window.APP_STORE_URL || "");
-    html += appUrl
-      ? `<p class="ex-app">Save it on your phone: <a href="${esc(appUrl)}" rel="noopener">Get the free iPhone app</a></p>`
-      : `<p class="ex-app"><a href="${BASE}/#download">The free iPhone app is coming soon</a></p>`;
+    // the app is Eats Ranked, which carries this guide; window.APP_LIVE is set by scripts/make-site.py once it's on the App Store
+    html += `<p class="ex-app">Also in <a href="https://eatsranked.com/#app" rel="noopener">Eats Ranked for iPhone and iPad</a>, ${window.APP_LIVE ? "free on" : "coming soon to"} the App Store.</p>`;
     panel.innerHTML = html;
     panel.hidden = false;
     panel.dataset.ready = "1";

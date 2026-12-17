@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" data-base="">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-z5glvnaaJT3O7Vz/tI1JLiVySU+WsiYcOaDdN24R8TU='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0dV79GdsNmE0oxFJjLFAxUvz9zNrVIWYz0J/5YaI8VY='; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>New York Restaurant Search: NYC Grades, Slices &amp; Bagels</title>
@@ -10,9 +10,6 @@
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#14325C">
 <meta name="color-scheme" content="light">
-<!-- Smart App Banner: once the App Store Connect record exists, replace APP_ID with the numeric Apple ID and uncomment.
-<meta name="apple-itunes-app" content="app-id=APP_ID">
--->
 <meta property="og:title" content="New York Restaurant Search: NYC Grades, Slices &amp; Bagels">
 <meta property="og:description" content="Look up any of 61,054 New York restaurants by name, street or town: NYC letter grades with their dates, state inspections and 185 hand-checked classics.">
 <meta property="og:url" content="https://newyork.eatsranked.com/explore/">
@@ -93,6 +90,7 @@
   .masthead { background: var(--blue); color: #fff; border-radius: 24px; padding: 28px 24px 24px; margin-top: 24px; }
   .masthead h1 { color: #fff; }
   .masthead .kicker, .masthead .pill { color: rgba(255,255,255,.86); }
+  .masthead .pill a { color: #fff; }
   .masthead .lede { color: rgba(255,255,255,.93); }
   .masthead .btn-ghost { color: #fff; border-color: #fff; }
   .masthead a:focus-visible { outline-color: #fff; }
@@ -365,7 +363,7 @@
   <section class="ex-hero">
     <p class="kicker">New York Eats · on the web</p>
     <h1>Search New York restaurants</h1>
-    <p class="sub"><span class="ex-long">From the five boroughs to the Canadian border: 61,054 restaurants, cafés, bars and bakeries in 1,555 cities, towns and boroughs. The 185 hand-checked classics load first; pick a region for everything else. New York City places carry the Health Department's letter grade where we matched one, others the state's latest inspection where there is one. It's the app's own data, and what you save stays in this browser.</span><span class="ex-short">61,054 places, one region at a time; the hand-checked lists load first.</span></p>
+    <p class="sub"><span class="ex-long">From the five boroughs to the Canadian border: 61,054 restaurants, cafés, bars and bakeries in 1,555 cities, towns and boroughs. The 185 hand-checked classics load first; pick a region for everything else. New York City places carry the Health Department's letter grade where we matched one, others the state's latest inspection where there is one. What you save stays in this browser.</span><span class="ex-short">61,054 places, one region at a time; the hand-checked lists load first.</span></p>
   </section>
   <noscript><p>The search needs JavaScript. The guides work without it: <a href="/new-york-pizza-slices.html">Slices &amp; pizza styles</a>, <a href="/new-york-bagels-delis.html">Bagels, delis &amp; appetizing</a>, <a href="/buffalo-wings-beef-on-weck.html">Wings &amp; beef on weck</a>, <a href="/new-york-hots-plates.html">Hots &amp; plates</a>, <a href="/utica-binghamton-classics.html">Utica &amp; Binghamton classics</a>, <a href="/new-york-dim-sum.html">Dim sum</a>.</p></noscript>
   <div id="ex-app" aria-busy="true">
@@ -403,9 +401,9 @@
   <div id="ex-panel" class="ex-panel" role="complementary" aria-labelledby="ex-pname" hidden></div>
   </main>
 <script>
-// read by explore.js for the place panel's app link (set APP_STORE_URL in scripts/make-site.py)
-window.APP_STORE_URL = "";
-// New York Eats web app: the iPhone app's guides, search, filters, map and place details, in the browser.
+// read by explore.js: whether Eats Ranked is on the App Store yet (APP_LIVE in scripts/make-site.py)
+window.APP_LIVE = false;
+// New York Eats web app: the guides, search, filters, map and place details, in the browser.
 // The same data as the app, split by scripts/make-site.py into a small index, the guides' places statewide, and one core + one
 // detail file per region (New York is too big for one file): the region picker loads a region; "All of New York" loads them all.
 // No cookies, no trackers, no third-party scripts or map tiles; saved places live in this browser's localStorage only.
@@ -982,10 +980,8 @@ window.APP_STORE_URL = "";
       + (p.t === 2 ? kv("Official list", JUR_LIST[p.j] || "") : "") + kv("Liquor license", d.lq || "— (none matched)")
       + kv("County", (COUNTIES[p.co] || "") + (REGIONS[p.ri] ? ` · ${REGIONS[p.ri]}` : "")) + kv("Town or city", p.mu)
       + (p.ch >= 2 ? kv("Locations in New York", fmt(p.ch)) : "") + `<p class="ex-fine">${esc(howWeKnow(p))}</p>`);
-    const appUrl = webLink(window.APP_STORE_URL || "");
-    html += appUrl
-      ? `<p class="ex-app">Save it on your phone: <a href="${esc(appUrl)}" rel="noopener">Get the free iPhone app</a></p>`
-      : `<p class="ex-app"><a href="${BASE}/#download">The free iPhone app is coming soon</a></p>`;
+    // the app is Eats Ranked, which carries this guide; window.APP_LIVE is set by scripts/make-site.py once it's on the App Store
+    html += `<p class="ex-app">Also in <a href="https://eatsranked.com/#app" rel="noopener">Eats Ranked for iPhone and iPad</a>, ${window.APP_LIVE ? "free on" : "coming soon to"} the App Store.</p>`;
     panel.innerHTML = html;
     panel.hidden = false;
     panel.dataset.ready = "1";
@@ -1450,18 +1446,19 @@ window.APP_STORE_URL = "";
 </script>
   <footer>
     <nav aria-label="Footer">
-      <a href="/">New York Eats app</a>
+      <a href="/">New York Eats home</a>
       <a href="/explore/">Search New York restaurants</a>
       <a href="/new-york-pizza-slices.html">Slices &amp; pizza styles</a><a href="/new-york-bagels-delis.html">Bagels, delis &amp; appetizing</a><a href="/buffalo-wings-beef-on-weck.html">Wings &amp; beef on weck</a><a href="/new-york-hots-plates.html">Hots &amp; plates</a><a href="/utica-binghamton-classics.html">Utica &amp; Binghamton classics</a><a href="/new-york-dim-sum.html">Dim sum</a>
       <a href="/new-york-icons.html">New York icons</a>
       <a href="/new-york-oldest-restaurants.html">Oldest places</a>
       <a href="/support.html">Support</a>
+      <a href="https://eatsranked.com/#app" rel="noopener">Eats Ranked app</a>
       <a href="/privacy.html">Privacy policy</a>
       <a href="/terms.html">Terms of use</a>
     </nav>
-    <p>Place data: hand-checked research by New York Eats (checked October 2026); Overture Maps Foundation places (CDLA Permissive 2.0, and Apache 2.0 for Foursquare data, with the <a href="/terms.html#sources">Foursquare NOTICE</a>); NYC Department of Health and Mental Hygiene restaurant inspections (NYC Open Data); New York State Department of Health food service inspections (health.data.ny.gov); Suffolk County Department of Health Services; New York State Liquor Authority licenses (data.ny.gov); City of Buffalo restaurant licenses; U.S. Census Bureau and NYC Department of City Planning outlines. In the app, maps and each place's live card come from Apple Maps. Data as of Oct 7, 2026.</p>
+    <p>Place data: hand-checked research by New York Eats (checked October 2026); Overture Maps Foundation places (CDLA Permissive 2.0, and Apache 2.0 for Foursquare data, with the <a href="/terms.html#sources">Foursquare NOTICE</a>); NYC Department of Health and Mental Hygiene restaurant inspections (NYC Open Data); New York State Department of Health food service inspections (health.data.ny.gov); Suffolk County Department of Health Services; New York State Liquor Authority licenses (data.ny.gov); City of Buffalo restaurant licenses; U.S. Census Bureau and NYC Department of City Planning outlines. In the Eats Ranked app, maps and each place's live card come from Apple Maps. Data as of Oct 7, 2026.</p>
     <p>New York Eats is independent: not affiliated with, endorsed by or operated by the State of New York or any of its agencies, the City of New York or its Health Department, Suffolk County, Erie County, the City of Buffalo, Michelin, the James Beard Foundation, Apple, or any restaurant, team or chain. MICHELIN and the MICHELIN Guide are trademarks of Michelin. James Beard Foundation and James Beard Award are trademarks of the James Beard Foundation. Places open and close, so check before you go.</p>
-    <p>Questions or corrections: <a href="mailto:nick@eatsranked.com">nick@eatsranked.com</a>. © 2026 New York Eats. Part of <a href="https://eatsranked.com/">Eats Ranked</a>, restaurant apps state by state.</p>
+    <p>Questions or corrections: <a href="mailto:nick@eatsranked.com">nick@eatsranked.com</a>. © 2026 New York Eats. Part of <a href="https://eatsranked.com/">Eats Ranked</a>, free restaurant guides state by state.</p>
   </footer>
 </div>
 </body>

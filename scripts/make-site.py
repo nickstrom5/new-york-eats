@@ -45,14 +45,20 @@ TAGLINE = "Statewide slice & bagel guide"
 # the public contact address (Nick, 2026-10-12: Cloudflare Email Routing on eatsranked.com). The app's About screen and the App Store
 # listing still carry the old address until the next build (NewYorkEats/App/Links.swift, scripts/listing-copy.py).
 EMAIL = "nick@eatsranked.com"
-# Once the App Store listing exists, paste its URL here (https://apps.apple.com/app/id...) and re-run: every "Ask for early access"
-# button becomes an App Store link (Apple's badge if docs/img/app-store-badge.svg is there; never draw the Apple logo), the notes stop
-# saying "coming", the privacy page says the label "is", and the web app's place panel links the App Store (window.APP_STORE_URL).
-APP_STORE_URL = ""
+# The app. This site is the New York guide on the web. On iPhone and iPad the same guide is inside Eats Ranked, the one app that
+# carries the state guides; there is no New York-only app. Pages link the hub's app section, which shows the App Store badge once
+# there is one, so nothing here links the App Store or needs Apple's artwork. Until Eats Ranked is approved the copy says
+# "coming soon"; on the day it is, set APP_LIVE = True and rebuild. Never "download" or "get" before then.
+APP_URL = "https://eatsranked.com/#app"
+APP_PRIVACY_URL = "https://eatsranked.com/privacy.html"
+APP_LIVE = False
+APP_WHEN = "free on the App Store" if APP_LIVE else "coming soon to the App Store"
+APP_LINK = f'<a href="{APP_URL}" rel="noopener">Eats Ranked for iPhone and iPad</a>'
+APP_NOTE = f"Free website. Also in {APP_LINK}, {APP_WHEN}."      # the line under a page's opening paragraph
 TODAY = datetime.date.today().isoformat()
 CHECKED = "October 2026"
-TERMS_UPDATED = "2026-10-07"
-PRIVACY_UPDATED = "2026-10-26"   # the app's data updates (OTA-DATA.md)
+TERMS_UPDATED = "2026-12-16"
+PRIVACY_UPDATED = "2026-12-16"  # 12-16: the app is Eats Ranked, with its own policy on the hub
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 # NYSDOH's own words (health.data.ny.gov cnih-y5dw), quoted verbatim wherever its counts appear, plus ours
 NYSDOH_DISCLAIMER = ("Any use of this data to develop a restaurant grading system is not supported or endorsed by the New York State "
@@ -525,6 +531,7 @@ CSS = """
   .masthead { background: var(--blue); color: #fff; border-radius: 24px; padding: 28px 24px 24px; margin-top: 24px; }
   .masthead h1 { color: #fff; }
   .masthead .kicker, .masthead .pill { color: rgba(255,255,255,.86); }
+  .masthead .pill a { color: #fff; }
   .masthead .lede { color: rgba(255,255,255,.93); }
   .masthead .btn-ghost { color: #fff; border-color: #fff; }
   .masthead a:focus-visible { outline-color: #fff; }
@@ -654,22 +661,6 @@ def crumbs(trail):
     return f'<nav class="crumbs" aria-label="Breadcrumb"><ol>{items}</ol></nav>', ld
 
 
-def store_button(label="Ask for early access"):
-    if APP_STORE_URL:
-        if os.path.exists(f"{DOCS}/img/app-store-badge.svg"):
-            return (f'<a class="store-badge" href="{e(APP_STORE_URL)}" rel="noopener"><img src="/img/app-store-badge.svg" '
-                    'alt="Download on the App Store" width="150" height="50"></a>')
-        return f'<a class="btn store-btn" href="{e(APP_STORE_URL)}" rel="noopener">Download on the App Store</a>'
-    # pre-launch: no App Store link exists yet, so the button asks for early access by email. Only Nick's internal TestFlight group
-    # exists (Nick, 2026-10-13): the copy ends at an ask, and nothing says we'll send an invite or a link, or that access is by invite.
-    return (f'<a class="btn store-btn" href="mailto:{EMAIL}?subject=New%20York%20Eats%20early%20access&amp;body=Send%20me%20the%20TestFlight%20link.">'
-            f'{label}</a>')
-
-
-def store_note(text="Free on iPhone and iPad."):
-    return f'{text} Not in the App Store yet.' if not APP_STORE_URL else text
-
-
 REGION_PAGE = {r: f"regions/{REGION_SLUG[r]}.html" for r in REGIONS}
 CITY_PAGES = ["Manhattan", "Brooklyn", "Queens", "Bronx", "Staten Island", "Buffalo", "Rochester", "Syracuse", "Albany", "Yonkers",
               "Niagara Falls", "Poughkeepsie", "Schenectady", "White Plains", "Ithaca", "Newburgh", "Saratoga Springs", "Utica",
@@ -748,9 +739,6 @@ def page(path, title, desc, body, lds=(), robots="index,follow,max-image-preview
 {canonical}<meta name="robots" content="{robots}">
 <meta name="theme-color" content="#14325C">
 <meta name="color-scheme" content="light">
-<!-- Smart App Banner: once the App Store Connect record exists, replace APP_ID with the numeric Apple ID and uncomment.
-<meta name="apple-itunes-app" content="app-id=APP_ID">
--->
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
 {og_url}<meta property="og:type" content="{'website' if path == 'index.html' else 'article'}">
@@ -792,18 +780,19 @@ def page(path, title, desc, body, lds=(), robots="index,follow,max-image-preview
 {body}
   <footer>
     <nav aria-label="Footer">
-      <a href="/">{BRAND} app</a>
+      <a href="/">{BRAND} home</a>
       <a href="/explore/">Search New York restaurants</a>
       {"".join(f'<a href="/{pg}">{e(n)}</a>' for _, pg, n, *_ in GUIDES)}
       <a href="/{ICONS_PAGE[0]}">{ICONS_PAGE[1]}</a>
       <a href="/{OLDEST_PAGE[0]}">{OLDEST_PAGE[1]}</a>
       <a href="/support.html">Support</a>
+      <a href="{APP_URL}" rel="noopener">Eats Ranked app</a>
       <a href="/privacy.html">Privacy policy</a>
       <a href="/terms.html">Terms of use</a>
     </nav>
-    <p>Place data: hand-checked research by {BRAND} (checked {CHECKED}); Overture Maps Foundation places (CDLA Permissive 2.0, and Apache 2.0 for Foursquare data, with the <a href="/terms.html#sources">Foursquare NOTICE</a>); NYC Department of Health and Mental Hygiene restaurant inspections (NYC Open Data); New York State Department of Health food service inspections (health.data.ny.gov); Suffolk County Department of Health Services; New York State Liquor Authority licenses (data.ny.gov); City of Buffalo restaurant licenses; U.S. Census Bureau and NYC Department of City Planning outlines. In the app, maps and each place's live card come from Apple Maps. Data as of {nice_date(DATA_DATE)}.</p>
+    <p>Place data: hand-checked research by {BRAND} (checked {CHECKED}); Overture Maps Foundation places (CDLA Permissive 2.0, and Apache 2.0 for Foursquare data, with the <a href="/terms.html#sources">Foursquare NOTICE</a>); NYC Department of Health and Mental Hygiene restaurant inspections (NYC Open Data); New York State Department of Health food service inspections (health.data.ny.gov); Suffolk County Department of Health Services; New York State Liquor Authority licenses (data.ny.gov); City of Buffalo restaurant licenses; U.S. Census Bureau and NYC Department of City Planning outlines. In the Eats Ranked app, maps and each place's live card come from Apple Maps. Data as of {nice_date(DATA_DATE)}.</p>
     <p>{BRAND} is independent: not affiliated with, endorsed by or operated by the State of New York or any of its agencies, the City of New York or its Health Department, Suffolk County, Erie County, the City of Buffalo, Michelin, the James Beard Foundation, Apple, or any restaurant, team or chain. {MICHELIN_TM} {JBF_TM} Places open and close, so check before you go.</p>
-    <p>Questions or corrections: <a href="mailto:{EMAIL}">{EMAIL}</a>. © 2026 {BRAND}. Part of <a href="https://eatsranked.com/">Eats Ranked</a>, restaurant apps state by state.</p>
+    <p>Questions or corrections: <a href="mailto:{EMAIL}">{EMAIL}</a>. © 2026 {BRAND}. Part of <a href="https://eatsranked.com/">Eats Ranked</a>, free restaurant guides state by state.</p>
   </footer>
 </div>
 </body>
@@ -1090,7 +1079,7 @@ for k, pg, short, title_name, kinds, sub in GUIDES:
     h1 = cp["h1"]
     named_txt = ""
     if cp["named"] and NAMED.get(cp["named"][0]):
-        named_txt = (f" {NAMED[cp['named'][0]]:,} other places in the app's directory have {cp['named'][1]} in their name; they're in the "
+        named_txt = (f" {NAMED[cp['named'][0]]:,} other places in the directory have {cp['named'][1]} in their name; they're in the "
                      "directory and the web search, but not on this list until we check them.")
     yl = year_line(ps, 4)
     body = f"""{nav}
@@ -1100,8 +1089,8 @@ for k, pg, short, title_name, kinds, sub in GUIDES:
     <p class="kicker">{BRAND} guide · checked {CHECKED}</p>
     <h1>{h1}</h1>
     <p class="lede">{cp["lede"](n, ps)}</p>
-    <div class="cta-row">{store_button()}<a class="btn btn-ghost" href="{e(explore_url(g=k, r="all", view="map"))}">{cp["map_label"]}</a></div>
-    <p class="pill">{store_note()}</p>
+    <div class="cta-row"><a class="btn" href="{e(explore_url(g=k, r="all", view="map"))}">{cp["map_label"]}</a></div>
+    <p class="pill">{APP_NOTE}</p>
   </section>
   <section id="about-{k}">
     <h2>{cp["about_h"]}</h2>
@@ -1109,7 +1098,7 @@ for k, pg, short, title_name, kinds, sub in GUIDES:
     <h2>The {n} on this list</h2>
     <p>{(and_list(parts) + ", some of them more than one. ") if len(parts) > 1 else ""}They're in {plural(n_regions, "region")} of the state.{(" The longest at the same address: " + yl + ".") if yl else ""}{named_txt}</p>
     <p>How the list was built: {how_checked()}</p>
-    <p>A New York City place carries the Health Department's letter grade and the date it was given, wherever we matched one; elsewhere in the state, the latest state or county inspection, where one is published. In the app, this list puts the nearest places first, with Apple Maps' live card a tap away for hours and photos.</p>
+    <p>A New York City place carries the Health Department's letter grade and the date it was given, wherever we matched one; elsewhere in the state, the latest state or county inspection, where one is published. In the <a href="/explore/">web search</a>, this list puts the nearest places first, with Apple Maps a link away for hours and photos.</p>
     <h2>Jump to a region</h2>
     <p class="sub">The list is {regions_line()}.</p>
     {toc}
@@ -1142,13 +1131,13 @@ body = f"""{nav}
     <p class="kicker">{BRAND} · honors and history</p>
     <h1>{h1}</h1>
     <p class="lede">{n} places with a MICHELIN distinction, a James Beard honor, or more than a century at the same address: {plural(n_star, "MICHELIN-starred restaurant")}, {plural(n_bib, "Bib Gourmand")}, {plural(n_jb, "James Beard honoree")} and {plural(n_old, "historic place")}, some more than one.</p>
-    <div class="cta-row">{store_button()}<a class="btn btn-ghost" href="{e(explore_url(g="icons", r="all", view="map"))}">See them on a map</a></div>
-    <p class="pill">{store_note()}</p>
+    <div class="cta-row"><a class="btn" href="{e(explore_url(g="icons", r="all", view="map"))}">See them on a map</a></div>
+    <p class="pill">{APP_NOTE}</p>
   </section>
   <section id="about-icons">
     <h2>Honors are facts, not ratings</h2>
     <p>Each honor is written out as it was given: "1 MICHELIN Star" from the MICHELIN Guide New York 2025 selection, "James Beard nominee 2026" from the James Beard Foundation's own announcements (2023 to 2026), "America's Classic" for the foundation's America's Classics. A nominee is never called a winner. Historic places were checked against their own history or local news, and the year is when the place opened at its current address. Every MICHELIN selection in the state is in New York City or Westchester.</p>
-    <p>The order on this page is by region and city, never by anyone's rating. The app's New York Icons list orders the same places by their honors and years at the address; those points are not a rating. Places open and close, so check before you go. {MICHELIN_TM} {JBF_TM}</p>
+    <p>The order on this page is by region and city, never by anyone's rating. The web search's New York Icons list orders the same places by their honors and years at the address; those points are not a rating. Places open and close, so check before you go. {MICHELIN_TM} {JBF_TM}</p>
     <h2>Jump to a region</h2>
     {toc}
     {city_line()}
@@ -1183,12 +1172,12 @@ body = f"""{nav}
     <p class="kicker">{BRAND} · since {first.founded}, checked {CHECKED}</p>
     <h1>{e(h1)}</h1>
     <p class="lede">{e(first.name)} in {e(where_short(first))} has stood at its address since {first.founded}, {e(second.name)} in {e(where_short(second))} since {second.founded}, and {e(third.name)} in {e(where_short(third))} since {third.founded}. They lead the {n} places on our hand-checked lists whose year at their current address we could pin down, oldest first.</p>
-    <div class="cta-row">{store_button()}<a class="btn btn-ghost" href="{e(explore_url(g="oldest", r="all", view="map"))}">See them on a map</a></div>
-    <p class="pill">{store_note()}</p>
+    <div class="cta-row"><a class="btn" href="{e(explore_url(g="oldest", r="all", view="map"))}">See them on a map</a></div>
+    <p class="pill">{APP_NOTE}</p>
   </section>
   <section id="about-oldest">
     <h2>What a year here means</h2>
-    <p>The year is when the place opened where it stands today, from its own history page or local reporting; where the only source is the place itself, the note says so. A move resets the clock, so a famous name that changed addresses can sit below a younger neighbor. The year describes the address, not the cooking, and only hand-checked places carry one, not the rest of the app's {N_REST:,} restaurants.</p>
+    <p>The year is when the place opened where it stands today, from its own history page or local reporting; where the only source is the place itself, the note says so. A move resets the clock, so a famous name that changed addresses can sit below a younger neighbor. The year describes the address, not the cooking, and only hand-checked places carry one, not the rest of the {N_REST:,} restaurants.</p>
     <p>How the list was built: {how_checked("the order is by years at the same address")}</p>
     <h2>Jump to an era</h2>
     {toc}
@@ -1207,7 +1196,7 @@ def inspections_for(counties, here=""):
     out = []
     nyc = sorted(cs & {"New York", "Kings", "Queens", "Bronx", "Richmond"})
     if nyc:
-        out.append("In New York City, the NYC Health Department grades restaurants A, B or C and requires the grade at the door; the app and "
+        out.append("In New York City, the NYC Health Department grades restaurants A, B or C and requires the grade at the door; "
                    "these pages show that official grade with its date, never one computed from a score.")
     st = sorted(c for c in cs if c not in {"New York", "Kings", "Queens", "Bronx", "Richmond", "Suffolk", "Erie"})
     if st:
@@ -1218,7 +1207,7 @@ def inspections_for(counties, here=""):
                    + (f" {and_list(part)} {'County inspects' if len(part) == 1 else 'counties inspect'} on {'its' if len(part) == 1 else 'their'} own "
                       "system, and only part of the results reach the state's open data, so many places there have no state record here." if part else ""))
     if "Suffolk" in cs:
-        out.append("Suffolk County publishes the violations its inspectors cited each year, with no score or grade; the app shows the "
+        out.append("Suffolk County publishes the violations its inspectors cited each year, with no score or grade; these pages show the "
                    "violations cited in 2025.")
     if "Erie" in cs:
         out.append("Erie County, Buffalo included, posts its inspections only through a search-only lookup, so there is no inspection data "
@@ -1254,7 +1243,7 @@ for r in REGIONS:
                       f"{n_r:,} restaurants {REGION_IN[r]}, with hand-checked {lw} and official inspection results",
                       f"{n_r:,} restaurants {REGION_IN[r]}, New York, with hand-checked classics and official inspection results",
                       f"{n_r:,} restaurants {REGION_IN[r]}, NY, with hand-checked classics and the official inspection records for each county"],
-                     [". Free, no ratings.", ". Free, no ads.", ". Free.", ", in a free app.", ", from open data. Free, no ads, no ratings.", "."], 140, 160)
+                     [". Free, no ratings.", ". Free, no ads.", ". Free.", ", on a free map.", ", from open data. Free, no ads, no ratings.", "."], 140, 160)
     nav, bc = crumbs([("Home", "/"), ("Regions", "/#regions"), (r, "/" + path)])
     h1 = f"{r} restaurants"
     county_txt = and_list([f"{c} County" if r != "New York City" else {"New York": "Manhattan (New York County)", "Kings": "Brooklyn (Kings)",
@@ -1298,8 +1287,8 @@ for r in REGIONS:
     <p class="kicker">{BRAND} · region guide</p>
     <h1>{e(h1)}</h1>
     <p class="lede">{n_r:,} restaurants, cafés, bars and bakeries in {"the " + rs + ": " if rs != r else ""}{county_txt}{", including " + plural(len(hc_here), "place") + " on our hand-checked guides, " + checked_open(hc_here) if hc_here else ""}.</p>
-    <div class="cta-row">{store_button()}<a class="btn btn-ghost" href="{e(explore_url(g="all", r=sl))}">Search {e(r)}</a></div>
-    <p class="pill">{store_note()}</p>
+    <div class="cta-row"><a class="btn" href="{e(explore_url(g="all", r=sl))}">Search {e(r)}</a></div>
+    <p class="pill">{APP_NOTE}</p>
   </section>
   <section id="about-region">
     <h2>{e(r)} at a glance</h2>
@@ -1391,9 +1380,9 @@ for c in CITY_PAGES:
                       f"{n_c:,} restaurants, cafés, bars and bakeries in {where_c}, {official}, plus the nearest hand-checked classics" if near else None,
                       f"{n_c:,} restaurants, cafés, bars and bakeries in {where_c}, {official}",
                       f"{n_c:,} restaurants, cafés, bars and bakeries in {where_c}, by street and kind of food, {official}"],
-                     [". Free, no ads, no ratings.", ". Free, no ratings.", ". Free, no ads.", ". Free.", ", in a free app.", ".",
+                     [". Free, no ads, no ratings.", ". Free, no ratings.", ". Free, no ads.", ". Free.", ", on a free map.", ".",
                       ", in and near the city. Free, no ads, no ratings." if near else "", ", in and near the city. Free." if near else "",
-                      ", in a free web search and iPhone app.", ", in a free web search and app. No ratings."], 140, 160)
+                      ", in a free web search, with no login.", ", in a free web search. No ads, no ratings."], 140, 160)
     nav, bc = crumbs([("Home", "/"), (r, "/" + REGION_PAGE[r]), (c, "/" + path)])
     h1 = f"{c} restaurants" + (f": {' & '.join(w.lower() for w in words[:2])}" if words else "")
     facts = [f"Our directory counts {n_c:,} places to eat and drink in {e(cin)}"
@@ -1434,8 +1423,8 @@ for c in CITY_PAGES:
     <p class="kicker">{BRAND} · {e(c)}{", New York City" if borough else ", " + e(r)}</p>
     <h1>{e(h1)}</h1>
     <p class="lede">{n_c:,} restaurants, cafés, bars and bakeries in {e(cin)}{", with the NYC Health Department's letter grade and its date wherever we matched one" if borough else ""}{"; " + plural(len(hc_here), "place") + " on our hand-checked guides, " + checked_open(hc_here) if hc_here else ""}.</p>
-    <div class="cta-row">{store_button()}<a class="btn btn-ghost" href="{e(explore_url(g="all", r=sl, town=c))}">Search {e(cin)}</a></div>
-    <p class="pill">{store_note()}</p>
+    <div class="cta-row"><a class="btn" href="{e(explore_url(g="all", r=sl, town=c))}">Search {e(cin)}</a></div>
+    <p class="pill">{APP_NOTE}</p>
   </section>
   <section id="about-city"><h2>{e(cin[:1].upper() + cin[1:])} at a glance</h2><p>{" ".join(facts)}</p><h3>Health inspections here</h3><p>{insp}</p></section>"""]
     rendered = set()
@@ -1740,7 +1729,7 @@ body = f"""{nav}
   <section class="ex-hero">
     <p class="kicker">{BRAND} · on the web</p>
     <h1>Search New York restaurants</h1>
-    <p class="sub"><span class="ex-long">From the five boroughs to the Canadian border: {N_REST:,} restaurants, cafés, bars and bakeries in {N_CITIES:,} cities, towns and boroughs. The {len(CLASSIC)} hand-checked classics load first; pick a region for everything else. New York City places carry the Health Department's letter grade where we matched one, others the state's latest inspection where there is one. It's the app's own data, and what you save stays in this browser.</span><span class="ex-short">{N_REST:,} places, one region at a time; the hand-checked lists load first.</span></p>
+    <p class="sub"><span class="ex-long">From the five boroughs to the Canadian border: {N_REST:,} restaurants, cafés, bars and bakeries in {N_CITIES:,} cities, towns and boroughs. The {len(CLASSIC)} hand-checked classics load first; pick a region for everything else. New York City places carry the Health Department's letter grade where we matched one, others the state's latest inspection where there is one. What you save stays in this browser.</span><span class="ex-short">{N_REST:,} places, one region at a time; the hand-checked lists load first.</span></p>
   </section>
   <noscript><p>The search needs JavaScript. The guides work without it: {", ".join(f'<a href="/{pg}">{e(n)}</a>' for _, pg, n, *_ in GUIDES)}.</p></noscript>
   <div id="ex-app" aria-busy="true">
@@ -1778,8 +1767,8 @@ body = f"""{nav}
   <div id="ex-panel" class="ex-panel" role="complementary" aria-labelledby="ex-pname" hidden></div>
   </main>
 <script>
-// read by explore.js for the place panel's app link (set APP_STORE_URL in scripts/make-site.py)
-window.APP_STORE_URL = {json.dumps(APP_STORE_URL)};
+// read by explore.js: whether Eats Ranked is on the App Store yet (APP_LIVE in scripts/make-site.py)
+window.APP_LIVE = {json.dumps(APP_LIVE)};
 {open(f"{ROOT}/scripts/explore.js").read()}
 </script>"""
 webapp_ld = {"@context": "https://schema.org", "@type": "WebApplication", "name": f"{BRAND} web app", "url": url,
@@ -1796,27 +1785,21 @@ faq = [
     ("What are a Rochester plate, a michigan and a spiedie?", "Three upstate orders, all on our hand-checked lists. A Rochester plate piles a hot or a burger on home fries and macaroni salad with meat hot sauce. A michigan is Plattsburgh's hot dog under a meat sauce. A spiedie is Binghamton's marinated, grilled cubes of meat on a slice of Italian bread."),
     ("Where do the slice, bagel and wing lists come from?", f"From our own research in {CHECKED}: every place on the slices, bagels and delis, wings and beef on weck, hots and plates, Utica and Binghamton, and dim sum lists has a 2025 or 2026 source, such as its own website or menu, local news, or a tourism listing. The rest of the {N_REST:,} restaurants come from Overture Maps' open place data and from official lists: the NYC Health Department's restaurant permits, the New York State Department of Health's food service permits, Suffolk County's inspections, the City of Buffalo's restaurant licenses, and the State Liquor Authority's licenses."),
     ("What about MICHELIN stars and James Beard awards?", "They're in, as facts: \"1 MICHELIN Star\" or \"Bib Gourmand\" from the MICHELIN Guide New York 2025 selection, and James Beard winners, nominees and semifinalists from 2023 to 2026, exactly as the foundation named them. They're never shown as a row of stars, and a nominee is never called a winner."),
-    ("Why are there no star ratings?", "No list here is ordered by ratings, and the app keeps none, ours or anyone else's. The \"Ratings, hours & photos\" button on a place opens Apple Maps' live card, and whatever that card shows is Apple's."),
-    ("Does the app track where I am?", "No. If you allow location, it's used on your iPhone or iPad (or, on this site, in your browser) to put the nearest places first, and it's never sent to us. Say no and everything but Near me still works."),
+    ("Why are there no star ratings?", "No list here is ordered by ratings, and we keep none, ours or anyone else's. The \"Hours, photos & more\" button on a place opens Apple Maps' live card, and whatever that card shows is Apple's."),
+    ("Does it track where I am?", "No. If you share your location, Near me uses it inside your browser to put the nearest places first, and it's never sent to us. Say no and everything but Near me still works."),
     ("Spotted a closed shop or a missing slice counter?", f"Write to {EMAIL} with the place's name and its town or neighborhood. Fixes ship with the next data update."),
-    ("Does it cost anything, and is there an Android version?", f"It costs nothing: no price, no subscription, no ads and no account. The app is for iPhone and iPad for now; on Android, the web search on this site has the same places and lists, and enough requests at {EMAIL} will move an Android app up the list."),
+    ("Does it cost anything?", f"It costs nothing: no price, no subscription, no ads and no account. It's a website, so it works in any browser, on any phone or computer. The same guide is in Eats Ranked for iPhone and iPad, {APP_WHEN}."),
 ]
 faq_html = "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in faq)
 faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "@id": f"{DOMAIN}/#faq",
           "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}
-app_entity = {"@type": "MobileApplication", "@id": f"{DOMAIN}/#app", "name": BRAND,
-              "alternateName": [SHORT, f"{BRAND}: Restaurants", f"{BRAND}: {TAGLINE}"],
-              "description": f"A free guide to {N_REST:,} New York State restaurants, with hand-checked lists of {guide_stats['slices']} slice and pizza places, {guide_stats['bagels']} bagel shops, delis and appetizing counters, {guide_stats['wings']} wing and beef on weck stops, {guide_stats['hots']} hots and plates counters, {guide_stats['upstate']} Utica and Binghamton classics and {guide_stats['dimsum']} dim sum halls, plus New York City's official letter grades. Sort by distance, open Apple Maps' live place card for hours and photos, and save places for later.",
-              "url": f"{DOMAIN}/", "image": f"{DOMAIN}/og.png", "operatingSystem": "iOS, iPadOS", "applicationCategory": "TravelApplication",
-              "applicationSubCategory": "Food & Drink", "inLanguage": "en", "publisher": {"@id": f"{DOMAIN}/#org"},
-              "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD", "category": "free"}}
-app_ld = {"@context": "https://schema.org", "@graph": [
-    app_entity,
-    {"@type": "WebSite", "@id": f"{DOMAIN}/#website", "name": BRAND, "alternateName": [SHORT, f"{BRAND} app"], "url": f"{DOMAIN}/",
+site_ld = {"@context": "https://schema.org", "@graph": [
+    {"@type": "WebSite", "@id": f"{DOMAIN}/#website", "name": BRAND, "alternateName": [SHORT], "url": f"{DOMAIN}/",
+     "description": f"A free guide to {N_REST:,} New York State restaurants, with hand-checked lists of {guide_stats['slices']} slice and pizza places, {guide_stats['bagels']} bagel shops, delis and appetizing counters, {guide_stats['wings']} wing and beef on weck stops, {guide_stats['hots']} hots and plates counters, {guide_stats['upstate']} Utica and Binghamton classics and {guide_stats['dimsum']} dim sum halls, plus New York City's official letter grades.",
      "inLanguage": "en", "publisher": {"@id": f"{DOMAIN}/#org"}}]}
-title = fit([f"{BRAND}: Slice, Bagel & Restaurant Guide App", f"{BRAND}: Slices, Bagels & Restaurant Guide App"], 50, 60)
-desc = fit_combo([f"NYC letter grades with their dates, {len(CLASSIC)} hand-checked slice, bagel, wing, hot dog and dim sum stops, and {N_REST:,} New York restaurants in one free iPhone app",
-                  f"NYC letter grades with their dates, {len(CLASSIC)} hand-checked slice, bagel, wing and dim sum stops, and {N_REST:,} New York restaurants in a free app"],
+title = fit([f"{BRAND}: Slice, Bagel & New York Restaurant Guide", f"{BRAND}: Slices, Bagels & New York Restaurant Guide"], 50, 60)
+desc = fit_combo([f"NYC letter grades with their dates, {len(CLASSIC)} hand-checked slice, bagel, wing, hot dog and dim sum stops, and {N_REST:,} New York restaurants in one free guide",
+                  f"NYC letter grades with their dates, {len(CLASSIC)} hand-checked slice, bagel, wing and dim sum stops, and {N_REST:,} New York restaurants in a free web guide"],
                  [".", ""], 140, 160)
 guide_cards = "".join(f'<a class="card classic" href="/{pg}"><div class="card-top">{glyph_svg(k)}<b class="count">{guide_stats[k]}<small>hand-checked</small></b></div>'
                       f'<h3>{e(short)}</h3><p>{e(sub.replace(", hand-checked", ""))}.</p>{glyph_svg(k, 104, "wm")}</a>'
@@ -1825,11 +1808,11 @@ region_rows = "".join(f'<tr><td><a href="/{REGION_PAGE[r]}">{e(r)}</a></td><td c
                       f'<td class="n">{region_stats[r]["hand_checked"]}</td></tr>' for r in REGIONS)
 body = f"""  <main id="main">
   <section class="hero masthead">
-    <div class="mast-top"><p class="kicker">{BRAND}: the {TAGLINE.lower()} for iPhone and iPad</p>{state_svg("mast-state", 100, main="#FFFFFF")}</div>
+    <div class="mast-top"><p class="kicker">{BRAND}: the {TAGLINE.lower()}</p>{state_svg("mast-state", 100, main="#FFFFFF")}</div>
     <h1>{N_REST:,} New York restaurants, from a Brooklyn slice to Buffalo wings</h1>
-    <p class="lede">Montauk to Niagara Falls, the five boroughs to the North Country: {BRAND} puts {N_REST:,} restaurants, cafés, bars and bakeries in one free app, with New York City's official letter grades. The short lists are ours, checked by hand: slice counters, bagel bakeries that still boil before they bake, Buffalo's wings and beef on weck, Rochester white hots, Utica riggies and Sunday dim sum in Flushing.</p>
-    <div class="cta-row">{store_button()}<a class="btn btn-ghost" href="/explore/">Search on the web</a><span class="pill">{store_note("No ads, no sign-up, no charge.")}</span></div>
-    <ul class="stats" aria-label="What's in the app">
+    <p class="lede">Montauk to Niagara Falls, the five boroughs to the North Country: {BRAND} puts {N_REST:,} restaurants, cafés, bars and bakeries in one free guide, with New York City's official letter grades. The short lists are ours, checked by hand: slice counters, bagel bakeries that still boil before they bake, Buffalo's wings and beef on weck, Rochester white hots, Utica riggies and Sunday dim sum in Flushing.</p>
+    <div class="cta-row"><a class="btn" href="/explore/">Search New York restaurants</a><span class="pill">No ads, no sign-up, no charge. Also in {APP_LINK}, {APP_WHEN}.</span></div>
+    <ul class="stats" aria-label="What's in the guide">
       <li><b>{len(CLASSIC)}</b><span>hand-checked classics</span></li>
       <li><b>{N_NYC_ABC:,}</b><span>NYC places with an official A, B or C</span></li>
       <li><b>{len(REGIONS)}</b><span>regions, Long Island to Buffalo</span></li>
@@ -1839,7 +1822,7 @@ body = f"""  <main id="main">
 
   <section id="what">
     <h2>Built on the orders New Yorkers travel for</h2>
-    <p class="sub">A star count can't tell a white hot from a red hot, or a Utica tomato pie from a Sicilian square, so {BRAND} leaves stars out and starts from the order itself: a plain slice at the counter, an everything bagel with a schmear, pastrami on rye, wings in Buffalo, a michigan in Plattsburgh, riggies in Utica, spiedies in Binghamton, and dim sum from Chinatown to Flushing. Every place on those lists was {checked_open(CLASSIC)} against a 2025 or 2026 source. Hours and photos come from Apple Maps' live card for each place.</p>
+    <p class="sub">A star count can't tell a white hot from a red hot, or a Utica tomato pie from a Sicilian square, so {BRAND} leaves stars out and starts from the order itself: a plain slice at the counter, an everything bagel with a schmear, pastrami on rye, wings in Buffalo, a michigan in Plattsburgh, riggies in Utica, spiedies in Binghamton, and dim sum from Chinatown to Flushing. Every place on those lists was {checked_open(CLASSIC)} against a 2025 or 2026 source. In the web search, hours and photos are a link away, on Apple Maps.</p>
   </section>
 
   <section id="how">
@@ -1875,17 +1858,17 @@ body = f"""  <main id="main">
 
   <section id="inspections">
     <h2>Health inspections: official ones only</h2>
-    <p class="sub">Each agency's results stay its own. In New York City, the Health Department's letter grade, A, B or C, posted at the door, shown with its date and labeled official; {N_NYC_ABC:,} places have one. Elsewhere there is no official grade and we don't invent one: for {N_ST:,} places the app shows the date of the latest New York State Department of Health inspection and its counts, with the department's own disclaimer, and for {N_SF:,} Suffolk County places the violations cited in 2025. Erie County, Buffalo included, publishes no inspection data in bulk, so there's none for its places. Nothing is ranked by any of it.</p>
+    <p class="sub">Each agency's results stay its own. In New York City, the Health Department's letter grade, A, B or C, posted at the door, shown with its date and labeled official; {N_NYC_ABC:,} places have one. Elsewhere there is no official grade and we don't invent one: for {N_ST:,} places this site shows the date of the latest New York State Department of Health inspection and its counts, with the department's own disclaimer, and for {N_SF:,} Suffolk County places the violations cited in 2025. Erie County, Buffalo included, publishes no inspection data in bulk, so there's none for its places. Nothing is ranked by any of it.</p>
   </section>
 
   <section id="pricing">
     <h2>What it costs: nothing</h2>
-    <p class="sub">There's nothing to buy and nothing to sign up for, and there are no ads. The {N_REST:,} places ship inside the app, so a list opens on a subway platform with no signal.</p>
+    <p class="sub">There's nothing to buy and nothing to sign up for, and there are no ads. The guides and the search are open to anyone with a browser. The Eats Ranked app keeps a state's lists on the phone, so a list opens on a subway platform with no signal.</p>
   </section>
 
   <section id="privacy">
     <h2>Where you eat stays with you</h2>
-    <p class="sub">The app has no account and no analytics, and sends us nothing. Location, if you allow it, puts the nearest places first on your phone and goes nowhere else. Saved places live on your phone; on this website they live in your browser, which gets no cookies and no trackers. The <a href="/privacy.html">privacy policy</a> has the details.</p>
+    <p class="sub">This site has no account and no analytics, and sends us nothing. Location, if you share it, puts the nearest places first inside your browser and goes nowhere else. Saved places live in your browser too, which gets no cookies and no trackers. The <a href="/privacy.html">privacy policy</a> has the details.</p>
   </section>
 
   <section id="faq">
@@ -1895,11 +1878,11 @@ body = f"""  <main id="main">
 
   <section id="download" class="final">
     <h2>Find the next slice</h2>
-    <p class="sub">{f"{BRAND} is free on the App Store for iPhone and iPad." if APP_STORE_URL else f"{BRAND} isn't in the App Store yet. It's free for iPhone and iPad, and you can ask to try it early."}</p>
-    <div class="cta-row">{store_button()}</div>
+    <p class="sub">The guides and the web search are free and open now. The same New York guide is in {APP_LINK}, one free app with the state guides inside, {APP_WHEN}.</p>
+    <div class="cta-row"><a class="btn" href="/explore/">Search on the web</a><a class="btn btn-ghost" href="{APP_URL}" rel="noopener">About the Eats Ranked app</a></div>
   </section>
   </main>"""
-written.append(page("index.html", title, desc, body, [app_ld, faq_ld]))
+written.append(page("index.html", title, desc, body, [site_ld, faq_ld]))
 
 # ---------------------------------------------------------------- privacy, terms, support, 404
 nav, bc = crumbs([("Home", "/"), ("Privacy policy", "/privacy.html")])
@@ -1907,33 +1890,24 @@ body = f"""{nav}
   <main id="main" class="legal">
   <section class="hero">
     <h1>Privacy policy</h1>
-    <p class="lede">Short version: the {BRAND} app collects nothing about you, and this website doesn't track you. Last updated {nice_date(PRIVACY_UPDATED)}.</p>
+    <p class="lede">Short version: this website doesn't track you. No account, no analytics, no ads, no cookies. Last updated {nice_date(PRIVACY_UPDATED)}.</p>
   </section>
   <section>
-    <h2>The app</h2>
-    <ul>
-      <li><b>No account, no analytics, no ads.</b> The app has no sign-in, no advertising, and no analytics or crash-reporting code. We receive no data from it.</li>
-      <li><b>Location.</b> If you allow it, your location is used on your device to sort places by distance and show where you are on the map. It is never sent to us. You can turn it off in Settings at any time.</li>
-      <li><b>Saved places and filters</b> are stored only on your device and are deleted when you delete the app.</li>
-      <li><b>Apple Maps.</b> When you open a place's hours and photos, or ask for directions, the app asks Apple Maps for that place. Apple handles that request under <a href="https://www.apple.com/legal/privacy/" rel="noopener">Apple's privacy policy</a>, as it does for any app that shows a map.</li>
-      <li><b>Data updates.</b> When you open the app, it checks this website for newer restaurant data, at most once a day (or an hour later if a check didn't go through), and downloads it when there is some. These requests carry no location or identifiers. GitHub, which hosts this site, may keep standard server logs of them, as it does for any visit here.</li>
-      <li><b>Spotlight.</b> The app may add its hand-checked places to your device's search index so you can find them from Spotlight. That index stays on your device.</li>
-      <li><b>Calls, websites, and email</b> you start from a place open in the Phone app, your browser or Mail, and are handled by them.</li>
-    </ul>
-    <p>On the App Store, the app's privacy label {'is' if APP_STORE_URL else 'will be'} "Data Not Collected".</p>
     <h2>This website</h2>
     <p>The site is static pages hosted on GitHub Pages. It sets no cookies and loads no analytics, fonts, maps, or scripts from anyone else. GitHub may keep standard server logs, such as IP addresses, for security; see <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub's privacy statement</a>.</p>
     <p>The <a href="/explore/">web search</a> keeps three things in your browser's local storage, on your device only: the places you save, the region each saved place is in (so the right file loads), and the last guide you opened. Clearing your browser's site data deletes them. If you tap "Use my location", open the "Near me" guide, or sort by "Nearest", your browser asks first, and your location is used in the page to sort by distance. It is never sent to us or anyone else.</p>
+    <h2>The Eats Ranked app</h2>
+    <p>On iPhone and iPad, the New York guide is part of the Eats Ranked app, {APP_WHEN}. Eats Ranked has its own privacy policy at <a href="{APP_PRIVACY_URL}" rel="noopener">eatsranked.com/privacy.html</a>. In short, it collects nothing about you. When it downloads or refreshes the New York guide it fetches data files from this website, in requests that carry no location and no identifier; GitHub may log them as it does any visit here.</p>
     <h2>Email</h2>
     <p>If you email us, we use your message and address only to reply and to fix the listing you told us about. We don't add you to a mailing list or share your address.</p>
     <h2>Children</h2>
-    <p>The app collects no personal information from anyone, including children.</p>
+    <p>This website collects no personal information from anyone, including children.</p>
     <h2>Changes and contact</h2>
     <p>If this policy changes, the new version will be posted here with a new date. Questions: <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
   </section>
   </main>"""
 written.append(page("privacy.html", "New York Eats Privacy Policy: No Account, No Tracking",
-                    fit(["The New York Eats privacy policy: the app collects no data, keeps your location and saved places on your device, and this site sets no cookies."], 140, 160),
+                    fit(["The New York Eats privacy policy: this website collects no data, keeps your location and saved places in your browser, and sets no cookies at all."], 140, 160),
                     body, [bc]))
 
 LIC_SRC = f"{ROOT}/NewYorkEats/Resources/Licenses"
@@ -1941,7 +1915,7 @@ notice_lines = [l for l in open(f"{LIC_SRC}/Foursquare-NOTICE.txt").read().split
 notice_body = [l for l in notice_lines if not l.startswith("Notice of changes")]   # the bundled copy's own line may name another app; ours is below
 notice_html = "".join(f"<p>{e(l)}</p>" for l in notice_body) + (
     f"<p>Notice of changes: {BRAND} filtered the Data to eating and drinking places in New York State, removed duplicates and closed, "
-    "adult, or unverifiable listings, and reformatted it for this app and website (2026).</p>")
+    "adult, or unverifiable listings, and reformatted it for this website (2026).</p>")
 for other in ("Connecticut", "Wisconsin", "Chicago"):
     assert other not in notice_html, other
 os.makedirs(f"{DOCS}/licenses", exist_ok=True)
@@ -1953,36 +1927,36 @@ body = f"""{nav}
   <main id="main" class="legal">
   <section class="hero">
     <h1>Terms of use</h1>
-    <p class="lede">The plain-language terms for the {BRAND} app and this website. Last updated {nice_date(TERMS_UPDATED)}.</p>
+    <p class="lede">The plain-language terms for {BRAND}, this website. Last updated {nice_date(TERMS_UPDATED)}.</p>
   </section>
   <section>
-    <h2>What the app is</h2>
+    <h2>What {BRAND} is</h2>
     <p>{BRAND} is a free guide to restaurants in New York State. It is provided as is, for personal use, without charge and without warranties of any kind.</p>
     <h2>Check before you go</h2>
     <p>Restaurants open, close, and change their hours and menus, and some close for the season. Dishes, seasons, and years at an address are what each place or a named source said when we checked in {CHECKED}. We work to keep the lists right, but we can't promise that any listing is current or complete. Call the restaurant before you make the trip.</p>
     <h2>Health inspections</h2>
-    <p>{BRAND} doesn't grade restaurants. In New York City, the app and this site show the NYC Health Department's own letter grade with its date, as the department published it; a grade describes the graded inspection on that day. Elsewhere in the state there is no official grade: the app shows the date of the latest New York State Department of Health inspection on file and its counts. NYSDOH: “{NYSDOH_DISCLAIMER}” {NYSDOH_OURS} In Suffolk County, the app shows the violations the county cited in 2025. Erie County publishes no inspection data in bulk. For the official record, see each agency's own site.</p>
+    <p>{BRAND} doesn't grade restaurants. In New York City, this site shows the NYC Health Department's own letter grade with its date, as the department published it; a grade describes the graded inspection on that day. Elsewhere in the state there is no official grade: this site shows the date of the latest New York State Department of Health inspection on file and its counts. NYSDOH: “{NYSDOH_DISCLAIMER}” {NYSDOH_OURS} In Suffolk County, this site shows the violations the county cited in 2025. Erie County publishes no inspection data in bulk. For the official record, see each agency's own site.</p>
     <h2>Other people's content</h2>
-    <p>Hours, photos and other details in each place card come from Apple Maps and are Apple's and its providers', under Apple's terms. Restaurant names and trademarks belong to their owners. {MICHELIN_TM} {JBF_TM} "Garbage Plate" is a registered trademark of Nick Tahou Hots. Honors are reported as facts. {BRAND} is not affiliated with, endorsed by, or operated by the State of New York, its Department of Health, State Liquor Authority or Empire State Development, the City of New York or its Department of Health and Mental Hygiene, Suffolk County, Erie County, the City of Buffalo, Michelin, the James Beard Foundation, Apple, or any restaurant, team or chain.</p>
+    <p>The web search links each place to Apple Maps; the hours, photos and other details there are Apple's and its providers', under Apple's terms. Restaurant names and trademarks belong to their owners. {MICHELIN_TM} {JBF_TM} "Garbage Plate" is a registered trademark of Nick Tahou Hots. Honors are reported as facts. {BRAND} is not affiliated with, endorsed by, or operated by the State of New York, its Department of Health, State Liquor Authority or Empire State Development, the City of New York or its Department of Health and Mental Hygiene, Suffolk County, Erie County, the City of Buffalo, Michelin, the James Beard Foundation, Apple, or any restaurant, team or chain.</p>
     <h2 id="sources">Data sources and licenses</h2>
     <ul>
       <li>Overture Maps Foundation places data (overturemaps.org), release {e(IX.get("overture_release", ""))}, filtered and reformatted for {BRAND}. Data from Meta, Microsoft, DAC, and BrightQuery under the Community Data License Agreement, Permissive 2.0 (<a href="/licenses/CDLA-Permissive-2.0.txt">CDLA Permissive 2.0 text</a>); data from Foursquare under the Apache License 2.0 (<a href="/licenses/Apache-2.0.txt">Apache 2.0 text</a>; <a href="/licenses/Foursquare-NOTICE.txt">NOTICE</a>, also below); data from AllThePlaces under CC0 1.0. The same licenses cover the web search's data files.</li>
-      <li>NYC Department of Health and Mental Hygiene, New York City Restaurant Inspection Results (<a href="https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j" rel="noopener">NYC Open Data</a>), records through {nice_date(RT["nyc"])}: trade name, address, letter grade and its date, latest inspection, score, critical violations and pests cited. Shown as published; the City makes no warranty and does not endorse this app.</li>
+      <li>NYC Department of Health and Mental Hygiene, New York City Restaurant Inspection Results (<a href="https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j" rel="noopener">NYC Open Data</a>), records through {nice_date(RT["nyc"])}: trade name, address, letter grade and its date, latest inspection, score, critical violations and pests cited. Shown as published; the City makes no warranty and does not endorse this site.</li>
       <li>New York State Department of Health, Food Service Establishment inspections (<a href="https://health.data.ny.gov/Health/Food-Service-Establishment-Last-Inspection/cnih-y5dw" rel="noopener">health.data.ny.gov</a>), records through {nice_date(RT["nysdoh"])}, for every county except New York City's, Suffolk and Erie. Trade names only.</li>
       <li>Suffolk County Department of Health Services, Restaurant Violations: 2025 (opendata.suffolkcountyny.gov).</li>
       <li>New York State Liquor Authority, Current Liquor Authority Active Licenses (<a href="https://data.ny.gov/Economic-Development/Current-Liquor-Authority-Active-Licenses/9s3h-dpkz" rel="noopener">data.ny.gov</a>): on-premises licenses, used for the trade name, address and license type only. Legal names are never shown.</li>
-      <li>City of Buffalo, Restaurant Licenses (data.buffalony.gov, public domain). The City makes no warranty and does not endorse this app.</li>
+      <li>City of Buffalo, Restaurant Licenses (data.buffalony.gov, public domain). The City makes no warranty and does not endorse this site.</li>
       <li>U.S. Census Bureau cartographic boundary files, 2025 (public domain): New York's 62 counties and its towns and cities, used to place each restaurant and to draw the web map. NYC Department of City Planning 2020 Neighborhood Tabulation Areas (NYC Open Data) for New York City neighborhoods.</li>
       <li>MICHELIN Guide New York 2025 selection and James Beard Foundation awards, nominees, semifinalists and America's Classics (2023 to 2026), checked against public announcements and reported as facts.</li>
       <li>Slices, bagels, delis, appetizing, wings, beef on weck, hots, plates, Utica and Binghamton classics, dim sum, and years at an address: our own research, with a source recorded for every place.</li>
-      <li>Maps, place cards, and directions in the app: Apple Maps.</li>
+      <li>Maps, place cards, and directions in the Eats Ranked app: Apple Maps.</li>
     </ul>
     <h2>Foursquare NOTICE</h2>
     <blockquote>{notice_html}</blockquote>
     <h2>Corrections</h2>
     <p>If a listing is wrong, or you own a restaurant and want something fixed, email <a href="mailto:{EMAIL}">{EMAIL}</a>. We fix mistakes in the next update.</p>
     <h2>Liability</h2>
-    <p>To the extent the law allows, we are not liable for any loss arising from use of the app or site, including a wasted trip to a closed bagel shop. New York law governs these terms.</p>
+    <p>To the extent the law allows, we are not liable for any loss arising from use of this site, including a wasted trip to a closed bagel shop. New York law governs these terms.</p>
     <h2>Changes</h2>
     <p>We may update these terms; the current version and its date are always on this page. See also the <a href="/privacy.html">privacy policy</a>.</p>
   </section>
@@ -1996,27 +1970,27 @@ body = f"""{nav}
   <main id="main" class="legal">
   <section class="hero">
     <h1>Support</h1>
-    <p class="lede">Help with the {BRAND} app and this website. Email <a href="mailto:{EMAIL}">{EMAIL}</a>; a person reads every message.</p>
+    <p class="lede">Help with {BRAND}, this website. Email <a href="mailto:{EMAIL}">{EMAIL}</a>; a person reads every message.</p>
   </section>
   <section>
     <h2>Report a closed, missing or wrong place</h2>
-    <p>Send the place's name and town (and what's wrong) to <a href="mailto:{EMAIL}?subject=New%20York%20Eats%20correction">{EMAIL}</a>. Corrections go into the next update of the app and this site. Restaurant owners can ask for a fix the same way.</p>
+    <p>Send the place's name and town (and what's wrong) to <a href="mailto:{EMAIL}?subject=New%20York%20Eats%20correction">{EMAIL}</a>. Corrections go into the next update of this site. Restaurant owners can ask for a fix the same way.</p>
     <h2>Common questions</h2>
     <ul>
       <li><b>Why isn't my favorite slice shop on the Slices list?</b> The guides list only places we checked by hand against a 2025 or 2026 source. The rest of the {N_REST:,} restaurants are in the directory and the <a href="/explore/">web search</a>. Tell us about a place and we'll check it.</li>
-      <li><b>Where do the grades come from?</b> In New York City, from the NYC Health Department's own records, with the date of each grade. Elsewhere there's no official grade; the app shows the latest state inspection's date and counts, or in Suffolk County the violations cited in 2025. Erie County publishes no inspection data in bulk.</li>
-      <li><b>Lists don't sort by distance.</b> Allow location for {BRAND} in Settings › Privacy &amp; Security › Location Services, or in your browser for this site. Your location stays on your device.</li>
-      <li><b>How do I delete my saved places?</b> In the app, tap Save again on a place, or delete the app. On the web, clear this site's data in your browser.</li>
-      <li><b>Does the app work offline?</b> Yes. The whole guide is built into the app; only Apple Maps' live place cards and directions need a connection.</li>
+      <li><b>Where do the grades come from?</b> In New York City, from the NYC Health Department's own records, with the date of each grade. Elsewhere there's no official grade; this site shows the latest state inspection's date and counts, or in Suffolk County the violations cited in 2025. Erie County publishes no inspection data in bulk.</li>
+      <li><b>Lists don't sort by distance.</b> Allow location for this site in your browser, then tap Near me. Your location stays in your browser.</li>
+      <li><b>How do I delete my saved places?</b> Tap Save again on a place in the web search, or clear this site's data in your browser.</li>
+      <li><b>Does it work offline?</b> This website needs a connection. In the Eats Ranked app, {APP_WHEN}, a state's lists stay on the phone and open without one.</li>
     </ul>
     <h2>About the data</h2>
     <p>Where every listing comes from is on the <a href="/terms.html#sources">terms page</a>. Data as of {nice_date(DATA_DATE)}; NYC inspections through {nice_date(RT["nyc"])}, state inspections through {nice_date(RT["nysdoh"])}.</p>
     <h2>Privacy</h2>
-    <p>The app collects nothing. See the <a href="/privacy.html">privacy policy</a>.</p>
+    <p>This website collects nothing. See the <a href="/privacy.html">privacy policy</a>.</p>
   </section>
   </main>"""
 written.append(page("support.html", "New York Eats Help: Corrections, NYC Grades and Location",
-                    fit(["Help with the New York Eats app: report a closed or missing restaurant, ask about NYC grades and state inspections, and reach a person by email."], 140, 160),
+                    fit(["Help with New York Eats, the free guide: report a closed or missing restaurant, ask about NYC grades and state inspections, and reach a person by email."], 140, 160),
                     body, [bc]))
 
 body = f"""  <main id="main">
